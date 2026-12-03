@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nilla Wafer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141416;--card:#1d1d20;--text:#ececee;--muted:#8d8d95;--line:#2c2c31;--accent:#7c9cff;--dot:124,156,255}
+[data-theme=midnight]{--bg:#0b1020;--card:#131a30;--text:#e6ebff;--muted:#7f8bb0;--line:#222c4d;--accent:#5b8cff;--dot:91,140,255}
+[data-theme=ocean]{--bg:#081a1f;--card:#0f262d;--text:#dff4f8;--muted:#6f9aa5;--line:#1a3a43;--accent:#2cc4e0;--dot:44,196,224}
+[data-theme=forest]{--bg:#0c1710;--card:#13231a;--text:#e2f2e6;--muted:#7a9a83;--line:#1f3827;--accent:#4cc474;--dot:76,196,116}
+[data-theme=rose]{--bg:#1a0e12;--card:#251419;--text:#f8e6ea;--muted:#a37a84;--line:#3a1f27;--accent:#f0628a;--dot:240,98,138}
+[data-theme=purple]{--bg:#130e1c;--card:#1c1429;--text:#efe6fa;--muted:#9484ad;--line:#2f2342;--accent:#a67cff;--dot:166,124,255}
+[data-theme=ember]{--bg:#1a120c;--card:#251a12;--text:#f8eadf;--muted:#a58a74;--line:#3a2a1d;--accent:#ff8a3d;--dot:255,138,61}
+*{box-sizing:border-box;margin:0}
+:root{color-scheme:dark}
+html,body{height:100%}
+body{font-family:Outfit,system-ui,sans-serif;background:var(--bg);color:var(--text);transition:background .2s,color .2s}
+#fx{position:fixed;inset:0;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:26px;font-weight:600;letter-spacing:-.02em;margin-right:12px}
+button,input,select{font:inherit;color:inherit}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+#q{width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 24px}
+.chip{padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;cursor:pointer;color:var(--muted)}
+.chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.tile{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
+.tile:hover{transform:translateY(-3px);border-color:var(--accent)}
+.thumb{aspect-ratio:4/3;display:grid;place-items:center;font-size:44px;font-weight:600;color:#fff;background-size:cover;background-position:center}
+.meta{padding:10px 12px}
+.meta b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta span{font-size:13px;color:var(--muted)}
+.fav{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font-size:16px;cursor:pointer}
+.fav.on{background:#f5b301}
+.empty{color:var(--muted);padding:40px 0;line-height:1.6}
+.empty code{background:var(--card);border:1px solid var(--line);padding:2px 6px;border-radius:4px}
+#player{position:fixed;inset:0;z-index:10;background:var(--bg);display:none;flex-direction:column}
+#player.open{display:flex}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.bar strong{margin-right:auto;font-weight:500}
+#frameBox{flex:1;background:#000}
+#frameBox iframe{width:100%;height:100%;border:0;display:block}
+#settings{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);display:none;place-items:center;padding:16px}
+#settings.open{display:grid}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
+.panel h2{font-size:20px;margin-bottom:16px}
+.row{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;font-size:15px}
+.row small{color:var(--muted)}
+.row input,.row select{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.check{flex-direction:row;align-items:center;gap:10px}
+.nav{display:flex;gap:6px;margin-right:auto}
+.page[hidden]{display:none}
+.toolbar{display:flex;gap:10px}
+.toolbar #q{flex:1;width:auto}
+.home{display:grid;justify-items:center;align-content:center;gap:28px;min-height:62vh}
+.clock{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px 44px;text-align:center;max-width:100%}
+#time{font-size:clamp(52px,13vw,96px);font-weight:500;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+#date{margin-top:10px;font-size:clamp(15px,3.6vw,19px);color:var(--muted)}
+.hsearch{display:flex;gap:10px;width:100%;max-width:580px}
+.hsearch input{flex:1;padding:14px 18px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:16px}
+.hsearch .btn{border-radius:99px;padding:0 22px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:var(--text);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+body.locked .wrap,body.locked #player{display:none}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;place-items:center;padding:16px}
+body.locked #gate{display:grid}
+.calc{width:100%;max-width:320px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+#disp{height:76px;display:flex;align-items:flex-end;justify-content:flex-end;padding:8px 10px;font-size:38px;font-weight:500;overflow:hidden;word-break:break-all;text-align:right;line-height:1.1}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.keys button{height:58px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:21px;cursor:pointer}
+.keys button:hover{border-color:var(--accent)}
+.keys button:active{transform:scale(.96)}
+.keys .op{color:var(--accent)}
+.keys .eq{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="locked">
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header>
+    <h1>Nilla Wafer</h1>
+    <nav class="nav">
+      <button class="btn on" data-page="home">Home</button>
+      <button class="btn" data-page="games">Games</button>
+    </nav>
+    <button class="btn" id="openSettings">Settings</button>
+    <button class="btn" id="lockBtn">Lock</button>
+  </header>
+
+  <main id="home" class="page home">
+    <div class="clock">
+      <div id="time"></div>
+      <div id="date"></div>
+    </div>
+    <form class="hsearch" id="hform">
+      <input id="hq" type="text" placeholder="Search or enter a URL" aria-label="Search or enter a URL" autocomplete="off">
+      <button class="btn" type="submit">Go</button>
+    </form>
+  </main>
+
+  <main id="games" class="page" hidden>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Search games" aria-label="Search games">
+      <button class="btn" id="favOnly">Favorites</button>
+    </div>
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<div id="toast" role="status"></div>
+
+<div id="gate" role="application" aria-label="Calculator">
+  <div class="calc">
+    <div id="disp">0</div>
+    <div class="keys" id="keys"></div>
+  </div>
+</div>
+
+<div id="player">
+  <div class="bar">
+    <strong id="pTitle"></strong>
+    <button class="btn" id="pFull">Fullscreen</button>
+    <button class="btn" id="pClose">Close</button>
+  </div>
+  <div id="frameBox"></div>
+</div>
+
+<div id="settings">
+  <div class="panel">
+    <h2>Settings</h2>
+    <label class="row">Theme
+      <select id="sTheme"></select>
+    </label>
+    <label class="row">Background effect
+      <select id="sFx"></select>
+    </label>
+    <label class="row">Tab cloak
+      <select id="sCloak"></select>
+      <small>Changes the tab title and icon.</small>
+    </label>
+    <div id="custom" style="display:none">
+      <label class="row">Custom tab title<input id="sCT" placeholder="My Classes"></label>
+      <label class="row">Custom icon link<input id="sCI" type="url" placeholder="https://example.com/favicon.ico"></label>
+    </div>
+    <button class="btn" id="blankBtn" style="margin-bottom:16px">Open in about:blank</button>
+    <label class="row check"><input type="checkbox" id="sH24"> 24-hour clock</label>
+    <label class="row">Calculator code
+      <input id="sCode" inputmode="numeric" maxlength="12" placeholder="1234" style="width:140px">
+      <small>Type this on the calculator, then press =, to open the site. Numbers only.</small>
+    </label>
+    <label class="row">Panic key
+      <input id="sKey" maxlength="1" placeholder="Press a key" style="width:100px">
+      <small>Press this key anywhere to leave the site right away.</small>
+    </label>
+    <label class="row">Panic page
+      <input id="sUrl" type="url" placeholder="https://classroom.google.com">
+    </label>
+    <button class="btn on" id="sClose">Done</button>
+  </div>
+</div>
+
+<script>
+/* ============ ADD YOUR GAMES HERE ============
+   One line per game:
+   { name:"Name", url:"games/name/index.html", cat:"Arcade", img:"games/name/thumb.png" }
+   url = a local folder path or any link that allows embedding.
+   img is optional. Games with no img get a colored letter tile. */
+const GAMES = [
+  // { name:"2048", url:"games/2048/index.html", cat:"Puzzle" },
+  // { name:"Snake", url:"games/snake/index.html", cat:"Arcade", img:"games/snake/thumb.png" },
+];
+/* ============================================= */
+
+const $ = s => document.querySelector(s);
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+let favs = load('favs', []), cat = 'All', favOnly = false;
+const THEMES = { dark:'Dark', midnight:'Midnight', ocean:'Ocean', forest:'Forest', rose:'Rose', purple:'Purple', ember:'Ember' };
+const FXN = { constellations:'Constellations', stars:'Stars', rain:'Rain', snow:'Snow', matrix:'Matrix', fireflies:'Fireflies', bubbles:'Bubbles', embers:'Embers', none:'Off' };
+const CLOAKS = [['Google Classroom','classroom.google.com'],['Google Docs','docs.google.com'],['Google Slides','slides.google.com'],['Google Sheets','sheets.google.com'],['Google Drive','drive.google.com'],['Gmail','mail.google.com'],['Schoology','schoology.com'],['Canvas','instructure.com'],['Clever','clever.com'],['Khan Academy','khanacademy.org'],['Desmos','desmos.com'],['IXL','ixl.com'],['Quizlet','quizlet.com'],['Wikipedia','wikipedia.org']];
+const icon = d => `https://www.google.com/s2/favicons?domain=${d}&sz=64`;
+const opts = (id, html) => { $(id).innerHTML = html; };
+opts('#sTheme', Object.entries(THEMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''));
+opts('#sFx', Object.entries(FXN).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''));
+opts('#sCloak', '<option value="">Off</option>' + CLOAKS.map(c => `<option>${c[0]}</option>`).join('') + '<option value="Custom">Custom</option>');
+let cfg = Object.assign({ theme:'dark', fx:'constellations', cloak:'', cTitle:'', cIcon:'', h24:false, code:'1234', key:'`', url:'https://classroom.google.com' }, load('cfg', {}));
+if (!THEMES[cfg.theme]) cfg.theme = 'dark';
+if (!FXN[cfg.fx]) cfg.fx = 'constellations';
+
+/* ---- games grid ---- */
+function hue(s){ let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function render(){
+  const cats = ['All', ...new Set(GAMES.map(g => g.cat).filter(Boolean))];
+  $('#cats').innerHTML = '';
+  cats.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (c === cat ? ' on' : ''); b.textContent = c;
+    b.onclick = () => { cat = c; render(); };
+    $('#cats').append(b);
+  });
+  const q = $('#q').value.trim().toLowerCase();
+  const list = GAMES.filter(g => (cat === 'All' || g.cat === cat) && (!favOnly || favs.includes(g.name)) && g.name.toLowerCase().includes(q));
+  const grid = $('#grid'); grid.innerHTML = '';
+  if (!list.length){
+    grid.innerHTML = GAMES.length
+      ? '<p class="empty">No games match. Try a different search or category.</p>'
+      : '<p class="empty">No games yet. Open <code>index.html</code>, find <code>GAMES</code>, and add a line for each game.</p>';
+    return;
+  }
+  list.forEach(g => {
+    const t = document.createElement('div');
+    t.className = 'tile'; t.tabIndex = 0;
+    const th = document.createElement('div'); th.className = 'thumb';
+    if (g.img) th.style.backgroundImage = `url("${g.img}")`;
+    else { th.style.background = `hsl(${hue(g.name)} 45% 52%)`; th.textContent = g.name[0].toUpperCase(); }
+    const m = document.createElement('div'); m.className = 'meta';
+    const b = document.createElement('b'); b.textContent = g.name;
+    const s = document.createElement('span'); s.textContent = g.cat || 'Game';
+    m.append(b, s);
+    const f = document.createElement('button');
+    const on = favs.includes(g.name);
+    f.className = 'fav' + (on ? ' on' : ''); f.textContent = '★'; f.setAttribute('aria-label', on ? 'Remove favorite' : 'Add favorite');
+    f.onclick = e => { e.stopPropagation(); favs = on ? favs.filter(x => x !== g.name) : [...favs, g.name]; save('favs', favs); render(); };
+    t.append(th, m, f);
+    t.onclick = () => play(g);
+    t.onkeydown = e => { if (e.key === 'Enter') play(g); };
+    grid.append(t);
+  });
+}
+$('#q').oninput = render;
+$('#favOnly').onclick = e => { favOnly = !favOnly; e.target.classList.toggle('on', favOnly); render(); };
+
+/* ---- player ---- */
+function play(g){
+  $('#pTitle').textContent = g.name;
+  $('#frameBox').innerHTML = '';
+  const f = document.createElement('iframe');
+  f.src = g.url; f.allow = 'fullscreen; autoplay; gamepad'; f.allowFullscreen = true;
+  $('#frameBox').append(f);
+  $('#player').classList.add('open');
+}
+$('#pClose').onclick = () => { $('#player').classList.remove('open'); $('#frameBox').innerHTML = ''; };
+$('#pFull').onclick = () => { const el = $('#frameBox'); (el.requestFullscreen || el.webkitRequestFullscreen).call(el); };
+
+/* ---- settings ---- */
+function applyCfg(){
+  document.documentElement.dataset.theme = cfg.theme;
+  const pre = CLOAKS.find(c => c[0] === cfg.cloak);
+  if (pre){ document.title = pre[0]; setIcon(icon(pre[1])); }
+  else if (cfg.cloak === 'Custom'){ document.title = cfg.cTitle || 'Untitled'; setIcon(cfg.cIcon); }
+  else { document.title = 'Nilla Wafer'; setIcon(''); }
+  if (document.body.classList.contains('locked')){ document.title = 'Calculator'; setIcon(''); }
+  startFx();
+}
+function setIcon(href){
+  let l = document.querySelector('link[rel~=icon]');
+  if (!l){ l = document.createElement('link'); l.rel = 'icon'; document.head.append(l); }
+  l.href = href || 'data:,';
+}
+function syncForm(){ $('#sTheme').value = cfg.theme; $('#sFx').value = cfg.fx; $('#sCloak').value = cfg.cloak; $('#sCT').value = cfg.cTitle; $('#sCI').value = cfg.cIcon; $('#custom').style.display = cfg.cloak === 'Custom' ? 'block' : 'none'; $('#sH24').checked = cfg.h24; $('#sCode').value = cfg.code; $('#sKey').value = cfg.key; $('#sUrl').value = cfg.url; }
+function update(k, v){ cfg[k] = v; save('cfg', cfg); applyCfg(); }
+$('#openSettings').onclick = () => { syncForm(); $('#settings').classList.add('open'); };
+$('#sClose').onclick = () => $('#settings').classList.remove('open');
+$('#sTheme').onchange = e => update('theme', e.target.value);
+$('#sFx').onchange = e => update('fx', e.target.value);
+$('#sCloak').onchange = e => { update('cloak', e.target.value); syncForm(); };
+$('#sCT').oninput = e => update('cTitle', e.target.value);
+$('#sCI').onchange = e => update('cIcon', e.target.value);
+$('#sCode').oninput = e => { const v = e.target.value.replace(/\D/g, ''); e.target.value = v; if (v) update('code', v); };
+$('#sH24').onchange = e => { update('h24', e.target.checked); tick(); };
+$('#sKey').oninput = e => update('key', e.target.value);
+$('#sUrl').onchange = e => update('url', e.target.value);
+$('#blankBtn').onclick = () => {
+  const w = window.open('about:blank');
+  if (!w) return alert('Pop-up blocked. Allow pop-ups for this site and try again.');
+  w.document.title = document.title;
+  const f = w.document.createElement('iframe');
+  f.src = location.href; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0';
+  w.document.body.style.margin = '0'; w.document.body.append(f);
+  location.replace(cfg.url);
+};
+
+/* ---- panic key ---- */
+addEventListener('keydown', e => {
+  const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+  if (cfg.key && e.key === cfg.key && !typing && !document.body.classList.contains('locked')) location.replace(cfg.url);
+});
+
+/* ---- background effects ---- */
+const cv = $('#fx'), ctx = cv.getContext('2d'); let pts = [], raf = 0, dot = '255,255,255';
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const W = () => cv.width, H = () => cv.height;
+const dots = (draw) => pts.forEach(draw);
+const FX = {
+  constellations:{ n:70, mk:() => ({ x:rnd(0,W()), y:rnd(0,H()), vx:rnd(-.35,.35), vy:rnd(-.35,.35) }), draw(){
+    for (const p of pts){ p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W()) p.vx *= -1; if (p.y < 0 || p.y > H()) p.vy *= -1;
+      ctx.fillStyle = `rgba(${dot},.5)`; ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, 7); ctx.fill(); }
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++){
+      const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+      if (d < 120){ ctx.strokeStyle = `rgba(${dot},${.2 * (1 - d / 120)})`; ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke(); } } } },
+  stars:{ n:140, mk:() => ({ x:rnd(0,W()), y:rnd(0,H()), r:rnd(.4,1.7), ph:rnd(0,6.3), sp:rnd(.01,.04) }), draw(){
+    for (const p of pts){ p.ph += p.sp; ctx.fillStyle = `rgba(255,255,255,${.45 + .45 * Math.sin(p.ph)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); } } },
+  rain:{ n:110, mk:() => ({ x:rnd(0,W()), y:rnd(0,H()), l:rnd(12,26), v:rnd(9,16) }), draw(){
+    ctx.strokeStyle = `rgba(${dot},.4)`; ctx.lineWidth = 1;
+    for (const p of pts){ p.y += p.v; p.x -= p.v * .12; if (p.y > H()){ p.y = -p.l; p.x = rnd(0, W() + 100); }
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.l * .12, p.y + p.l); ctx.stroke(); } } },
+  snow:{ n:100, mk:() => ({ x:rnd(0,W()), y:rnd(0,H()), r:rnd(1,3.2), v:rnd(.4,1.3), ph:rnd(0,6.3) }), draw(){
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    for (const p of pts){ p.ph += .012; p.y += p.v; p.x += Math.sin(p.ph) * .5; if (p.y > H() + 5){ p.y = -5; p.x = rnd(0, W()); }
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); } } },
+  fireflies:{ n:40, mk:() => ({ x:rnd(0,W()), y:rnd(0,H()), vx:rnd(-.4,.4), vy:rnd(-.4,.4), ph:rnd(0,6.3) }), draw(){
+    ctx.shadowBlur = 14; ctx.shadowColor = `rgb(${dot})`;
+    for (const p of pts){ p.ph += .03; p.x += p.vx + Math.sin(p.ph) * .3; p.y += p.vy + Math.cos(p.ph) * .3;
+      if (p.x < 0) p.x = W(); if (p.x > W()) p.x = 0; if (p.y < 0) p.y = H(); if (p.y > H()) p.y = 0;
+      ctx.fillStyle = `rgba(${dot},${.3 + .6 * Math.abs(Math.sin(p.ph))})`; ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, 7); ctx.fill(); }
+    ctx.shadowBlur = 0; } },
+  bubbles:{ n:35, mk:() => ({ x:rnd(0,W()), y:rnd(0,H()), r:rnd(4,16), v:rnd(.3,.9), ph:rnd(0,6.3) }), draw(){
+    ctx.lineWidth = 1.2;
+    for (const p of pts){ p.ph += .02; p.y -= p.v; p.x += Math.sin(p.ph) * .4; if (p.y < -20){ p.y = H() + 20; p.x = rnd(0, W()); }
+      ctx.strokeStyle = `rgba(${dot},.4)`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.stroke(); } } },
+  embers:{ n:60, mk:() => ({ x:rnd(0,W()), y:rnd(0,H()), r:rnd(1,2.6), v:rnd(.4,1.3), ph:rnd(0,6.3) }), draw(){
+    ctx.shadowBlur = 8; ctx.shadowColor = 'rgb(255,140,60)';
+    for (const p of pts){ p.ph += .03; p.y -= p.v; p.x += Math.sin(p.ph) * .6; if (p.y < -5){ p.y = H() + 5; p.x = rnd(0, W()); }
+      ctx.fillStyle = `rgba(255,${120 + Math.floor(rnd(0, 60))},60,.7)`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    ctx.shadowBlur = 0; } },
+  matrix:{ n:0, mk:() => null, init(){
+    const cols = Math.ceil(W() / 16);
+    pts = Array.from({ length:cols }, () => ({ y:rnd(-40, 0), v:rnd(.15,.45), ch:Array.from({ length:20 }, () => String.fromCharCode(0x30A0 + Math.random() * 90)) })); },
+  draw(){
+    ctx.font = '14px monospace';
+    pts.forEach((p, i) => {
+      p.y += p.v; if (p.y - 20 > H() / 16){ p.y = rnd(-20, 0); p.v = rnd(.15,.45); }
+      if (Math.random() < .2) p.ch[Math.floor(Math.random() * 20)] = String.fromCharCode(0x30A0 + Math.random() * 90);
+      for (let k = 0; k < 20; k++){ const y = (p.y - k) * 16; if (y < 0 || y > H()) continue;
+        ctx.fillStyle = k === 0 ? 'rgba(220,255,230,.9)' : `rgba(40,220,100,${.55 * (1 - k / 20)})`; ctx.fillText(p.ch[k], i * 16, y); } }); } }
+};
+function startFx(){
+  cancelAnimationFrame(raf); ctx.clearRect(0, 0, cv.width, cv.height);
+  const m = FX[cfg.fx];
+  cv.style.display = m ? 'block' : 'none';
+  if (!m) return;
+  size();
+  dot = getComputedStyle(document.documentElement).getPropertyValue('--dot').trim() || '255,255,255';
+  if (m.init) m.init(); else { const n = Math.max(15, Math.floor(m.n * Math.min(1, innerWidth / 1000))); pts = Array.from({ length:n }, m.mk); }
+  (function tick(){ ctx.clearRect(0, 0, cv.width, cv.height); m.draw(); if (!still) raf = requestAnimationFrame(tick); })();
+}
+function size(){ cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener('resize', () => FX[cfg.fx] && startFx());
+
+/* ---- pages ---- */
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== name);
+  document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('on', b.dataset.page === name));
+}
+document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => showPage(b.dataset.page));
+
+/* ---- home: clock and search ---- */
+function tick(){
+  const d = new Date();
+  $('#time').textContent = d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit', hour12:!cfg.h24 });
+  $('#date').textContent = d.toLocaleDateString([], { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+}
+setInterval(tick, 1000); tick();
+let toastT;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+/* The browser page will plug in here: openBrowser(query) gets the text typed in the home search bar. */
+function openBrowser(q){ toast('The browser is coming soon.'); }
+$('#hform').onsubmit = e => { e.preventDefault(); const q = $('#hq').value.trim(); if (q) openBrowser(q); };
+
+/* ---- calculator gate ---- */
+let expr = '';
+const disp = $('#disp');
+const show = () => { disp.textContent = expr || '0'; };
+function calc(){
+  const t = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/%/g, '/100');
+  if (!/^[\d+\-*/.\s]+$/.test(t)) return;
+  try { const r = Function('"use strict";return (' + t + ')')(); expr = Number.isFinite(r) ? String(+r.toPrecision(12)) : 'Error'; } catch { expr = 'Error'; }
+  if (expr === 'Error'){ show(); expr = ''; return; }
+  show();
+}
+function unlock(){ document.body.classList.remove('locked'); showPage('home'); expr = ''; show(); applyCfg(); }
+function lock(){ document.body.classList.add('locked'); $('#player').classList.remove('open'); $('#frameBox').innerHTML = ''; $('#settings').classList.remove('open'); expr = ''; show(); applyCfg(); }
+function press(k){
+  if (disp.textContent === 'Error') expr = '';
+  if (k === 'C') expr = '';
+  else if (k === '⌫') expr = expr.slice(0, -1);
+  else if (k === '='){ if (expr && expr === cfg.code){ unlock(); return; } calc(); return; }
+  else if (/[+−×÷]/.test(k)){ if (!expr) return; expr = /[+−×÷]$/.test(expr) ? expr.slice(0, -1) + k : expr + k; }
+  else if (k === '%'){ if (/\d$/.test(expr)) expr += k; }
+  else expr += k;
+  if (expr.length > 24) expr = expr.slice(0, 24);
+  show();
+}
+['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].forEach(k => {
+  const b = document.createElement('button'); b.textContent = k;
+  if (k === '=') b.className = 'eq'; else if ('÷×−+'.includes(k) || k === '%') b.className = 'op';
+  if (k === '0') b.style.gridColumn = 'span 2';
+  b.onclick = () => press(k); $('#keys').append(b);
+});
+addEventListener('keydown', e => {
+  if (!document.body.classList.contains('locked')) return;
+  const m = { '*':'×', '/':'÷', '-':'−', Enter:'=', Backspace:'⌫', Escape:'C', '=':'=' };
+  const k = m[e.key] || e.key;
+  if (/^[\d.+%]$/.test(k) || '×÷−=⌫C'.includes(k)){ e.preventDefault(); press(k); }
+});
+$('#lockBtn').onclick = lock;
+
+applyCfg(); render();
+</script>
+</body>
+</html>
