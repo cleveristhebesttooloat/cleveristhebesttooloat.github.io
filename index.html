@@ -57,7 +57,16 @@ button,input,select{font:inherit;color:inherit}
 .row input,.row select{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .check{flex-direction:row;align-items:center;gap:10px}
 .nav{display:flex;gap:6px;margin-right:auto}
-.page[hidden]{display:none}
+[hidden]{display:none!important}
+.bbar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.bbar .btn{padding:8px 12px;min-width:40px;font-size:18px;line-height:1}
+.bbar input{flex:1;min-width:0;padding:10px 16px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:15px}
+.bview{height:calc(100vh - 170px);min-height:380px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.bview iframe{width:100%;height:100%;border:0;background:#fff;display:block}
+.bstart{height:100%;display:grid;place-content:center;justify-items:center;gap:18px;padding:20px;text-align:center}
+.bmsg{color:var(--muted);max-width:460px;line-height:1.5}
+.bmsg.err{color:#ff7a7a}
+.tiles{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .toolbar{display:flex;gap:10px}
 .toolbar #q{flex:1;width:auto}
 .home{display:grid;justify-items:center;align-content:center;gap:28px;min-height:62vh}
@@ -91,6 +100,7 @@ body.locked #gate{display:grid}
     <nav class="nav">
       <button class="btn on" data-page="home">Home</button>
       <button class="btn" data-page="games">Games</button>
+      <button class="btn" data-page="browser">Browser</button>
     </nav>
     <button class="btn" id="openSettings">Settings</button>
     <button class="btn" id="lockBtn">Lock</button>
@@ -114,6 +124,23 @@ body.locked #gate{display:grid}
     </div>
     <div class="cats" id="cats"></div>
     <div class="grid" id="grid"></div>
+  </main>
+  <main id="browser" class="page" hidden>
+    <form class="bbar" id="bform">
+      <button type="button" class="btn" data-br="back" aria-label="Back">&lsaquo;</button>
+      <button type="button" class="btn" data-br="forward" aria-label="Forward">&rsaquo;</button>
+      <button type="button" class="btn" data-br="reload" aria-label="Reload">&#8635;</button>
+      <button type="button" class="btn" data-br="home" aria-label="Start page">&#8962;</button>
+      <input id="bin" type="text" placeholder="Search or enter a URL" aria-label="Search or enter a URL" autocomplete="off">
+    </form>
+    <div class="bview">
+      <iframe id="bframe" hidden title="Browser" allow="fullscreen; autoplay"></iframe>
+      <div class="bstart" id="bstart">
+        <p class="bmsg" id="bmsg">Search the web or jump to a site.</p>
+        <button class="btn" id="bretry" hidden>Try again</button>
+        <div class="tiles" id="tiles"></div>
+      </div>
+    </div>
   </main>
 </div>
 
@@ -186,6 +213,12 @@ const load = (k, d) => { try { const v = localStorage.getItem(k); return v === n
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 let favs = load('favs', []), cat = 'All', favOnly = false;
+/* ============ PROXY SETTINGS ============
+   Needs these in the same folder as index.html: sw.js and the folders uv, baremux, libcurl (and epoxy if you switch transport).
+   If the site is not at the root of its domain, change base (for example "/myrepo/") and edit uv/uv.config.js and sw.js to match. */
+const PROXY = { wisp:'wss://wisp.freewisp.org/', base:'/', transport:'libcurl' };
+/* ======================================== */
+
 const THEMES = { dark:'Dark', midnight:'Midnight', ocean:'Ocean', forest:'Forest', rose:'Rose', purple:'Purple', ember:'Ember' };
 const FXN = { constellations:'Constellations', stars:'Stars', rain:'Rain', snow:'Snow', matrix:'Matrix', fireflies:'Fireflies', bubbles:'Bubbles', embers:'Embers', none:'Off' };
 const CLOAKS = [['Google Classroom','classroom.google.com'],['Google Docs','docs.google.com'],['Google Slides','slides.google.com'],['Google Sheets','sheets.google.com'],['Google Drive','drive.google.com'],['Gmail','mail.google.com'],['Schoology','schoology.com'],['Canvas','instructure.com'],['Clever','clever.com'],['Khan Academy','khanacademy.org'],['Desmos','desmos.com'],['IXL','ixl.com'],['Quizlet','quizlet.com'],['Wikipedia','wikipedia.org']];
@@ -375,9 +408,123 @@ function tick(){
 setInterval(tick, 1000); tick();
 let toastT;
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
-/* The browser page will plug in here: openBrowser(query) gets the text typed in the home search bar. */
-function openBrowser(q){ toast('The browser is coming soon.'); }
+function openBrowser(q){ $('#hq').value = ''; showPage('browser'); BR.go(q); }
 $('#hform').onsubmit = e => { e.preventDefault(); const q = $('#hq').value.trim(); if (q) openBrowser(q); };
+
+/* ---- browser (Ultraviolet + Wisp) ---- */
+const BR = (() => {
+  const SEARCH = 'https://duckduckgo.com/?q=';
+  const SHORTCUTS = [['DuckDuckGo','https://duckduckgo.com/'],['Wikipedia','https://www.wikipedia.org/'],['Bing','https://www.bing.com/'],['Duck AI','https://www.duck.ai/']];
+  const DEFAULT_MSG = 'Search the web or jump to a site.';
+  const base = PROXY.base;
+  const frame = $('#bframe'), input = $('#bin'), start = $('#bstart'), msg = $('#bmsg'), retry = $('#bretry');
+  let ready = null, last = '';
+
+  const setMsg = (t, kind) => { msg.textContent = t; msg.className = 'bmsg' + (kind ? ' ' + kind : ''); retry.hidden = kind !== 'err'; };
+  const showFrame = on => { frame.hidden = !on; start.hidden = on; };
+  const loadScript = src => new Promise((res, rej) => {
+    const el = document.createElement('script'); el.src = src; el.onload = res;
+    el.onerror = () => rej(new Error('Could not load ' + src + '. Check that the file is on the site.')); document.head.append(el);
+  });
+
+  function normalize(raw){
+    const t = String(raw || '').trim();
+    if (!t) return null;
+    if (!/\s/.test(t)){
+      if (/^https?:\/\//i.test(t)) return t;
+      if (/^(javascript|data|file|blob|about|chrome|vbscript|mailto|tel):/i.test(t)) return { error: 'Only http and https addresses work here.' };
+      if (/^[^\s/:?#]+\.[a-z]{2,}(:\d+)?([/?#].*)?$/i.test(t)) return 'https://' + t;
+    }
+    return SEARCH + encodeURIComponent(t);
+  }
+
+  function probe(url){
+    return new Promise((res, rej) => {
+      let done = false, ws;
+      const end = err => { if (done) return; done = true; clearTimeout(timer); try { ws.close(); } catch {} err ? rej(err) : res(); };
+      const timer = setTimeout(() => end(new Error('timeout')), 7000);
+      try { ws = new WebSocket(url); } catch (e) { return end(e); }
+      ws.onopen = () => end(); ws.onerror = () => end(new Error('unreachable'));
+    }).catch(() => { throw new Error('Can\u2019t reach the proxy server. Check your connection and try again.'); });
+  }
+
+  function waitActive(reg){
+    return new Promise((res, rej) => {
+      const sw = reg.active || reg.waiting || reg.installing;
+      if (!sw) return rej(new Error('The service worker did not start.'));
+      if (sw.state === 'activated') return res(reg);
+      const timer = setTimeout(() => rej(new Error('The service worker took too long to start. Reload the page and try again.')), 10000);
+      sw.addEventListener('statechange', () => {
+        if (sw.state === 'activated'){ clearTimeout(timer); res(reg); }
+        else if (sw.state === 'redundant'){ clearTimeout(timer); rej(new Error('The service worker failed to install.')); }
+      });
+    });
+  }
+
+  function register(){
+    if (!window.isSecureContext || !('serviceWorker' in navigator))
+      return Promise.reject(new Error('The browser needs HTTPS and service worker support. If this page is in a cloaked or about:blank tab, open the site normally instead.'));
+    return navigator.serviceWorker.register(base + 'sw.js', { scope: base }).then(waitActive)
+      .catch(e => { throw new Error('Could not start the service worker (' + (e && e.message || 'unknown error') + ').'); });
+  }
+
+  function init(){
+    if (ready) return ready;
+    ready = probe(PROXY.wisp)
+      .then(() => Promise.all([
+        loadScript(base + 'baremux/index.js'),
+        loadScript(base + 'uv/uv.bundle.js').then(() => loadScript(base + 'uv/uv.config.js'))
+      ]))
+      .then(register)
+      .then(() => {
+        const conn = new window.BareMux.BareMuxConnection(base + 'baremux/worker.js');
+        return PROXY.transport === 'libcurl'
+          ? conn.setTransport(base + 'libcurl/index.mjs', [{ websocket: PROXY.wisp, wisp: PROXY.wisp }])
+          : conn.setTransport(base + 'epoxy/index.mjs', [{ wisp: PROXY.wisp }]);
+      });
+    ready.catch(() => { ready = null; });
+    return ready;
+  }
+
+  function go(raw){
+    const target = normalize(raw);
+    if (!target) return;
+    if (typeof target === 'object'){ showFrame(false); setMsg(target.error, 'err'); return; }
+    last = target; input.value = target;
+    showFrame(false); setMsg('Connecting\u2026');
+    init().then(() => {
+      const uv = window.__uv$config;
+      setMsg(DEFAULT_MSG); showFrame(true);
+      frame.src = uv.prefix + uv.encodeUrl(target);
+    }).catch(err => { showFrame(false); setMsg(err.message, 'err'); });
+  }
+
+  function sync(){
+    if (frame.hidden || document.activeElement === input) return;
+    try {
+      const uv = window.__uv$config, href = frame.contentWindow.location.href, at = href.indexOf(uv.prefix);
+      if (at === -1) return;
+      const real = uv.decodeUrl(href.slice(at + uv.prefix.length));
+      if (real) input.value = real;
+    } catch {}
+  }
+
+  function reset(){ frame.src = 'about:blank'; showFrame(false); setMsg(DEFAULT_MSG); input.value = ''; }
+  const hist = d => { try { frame.contentWindow.history[d](); } catch {} };
+
+  $('#bform').onsubmit = e => { e.preventDefault(); go(input.value); input.blur(); };
+  retry.onclick = () => go(last);
+  document.querySelectorAll('[data-br]').forEach(b => b.onclick = () => {
+    const a = b.dataset.br;
+    if (a === 'back') hist('back'); else if (a === 'forward') hist('forward');
+    else if (a === 'reload'){ if (frame.hidden){ if (last) go(last); } else { try { frame.contentWindow.location.reload(); } catch { go(last); } } }
+    else reset();
+  });
+  SHORTCUTS.forEach(([n, u]) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = n; b.onclick = () => go(u); $('#tiles').append(b); });
+  input.onfocus = () => input.select();
+  setInterval(sync, 1000);
+  return { go, reset };
+})();
 
 /* ---- calculator gate ---- */
 let expr = '';
@@ -391,7 +538,7 @@ function calc(){
   show();
 }
 function unlock(){ document.body.classList.remove('locked'); showPage('home'); expr = ''; show(); applyCfg(); }
-function lock(){ document.body.classList.add('locked'); $('#player').classList.remove('open'); $('#frameBox').innerHTML = ''; $('#settings').classList.remove('open'); expr = ''; show(); applyCfg(); }
+function lock(){ BR.reset(); document.body.classList.add('locked'); $('#player').classList.remove('open'); $('#frameBox').innerHTML = ''; $('#settings').classList.remove('open'); expr = ''; show(); applyCfg(); }
 function press(k){
   if (disp.textContent === 'Error') expr = '';
   if (k === 'C') expr = '';
