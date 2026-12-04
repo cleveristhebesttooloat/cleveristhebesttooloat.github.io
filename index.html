@@ -301,6 +301,8 @@ opts('#sTheme', Object.entries(THEMES).map(([k, v]) => `<option value="${k}">${v
 opts('#sFx', Object.entries(FXN).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''));
 opts('#sCloak', '<option value="">Off</option>' + CLOAKS.map(c => `<option>${c[0]}</option>`).join('') + '<option value="Custom">Custom</option>');
 let cfg = Object.assign({ theme:'dark', fx:'constellations', cloak:'', cTitle:'', cIcon:'', h24:false, code:'1234', key:'`', url:'https://duckduckgo.com' }, load('cfg', {}));
+// Keep calculator codes as digit-only strings so saved numeric values still unlock correctly.
+cfg.code = String(cfg.code ?? '1234').replace(/\D/g, '') || '1234';
 if (!THEMES[cfg.theme]) cfg.theme = 'dark';
 if (!FXN[cfg.fx]) cfg.fx = 'constellations';
 
@@ -389,6 +391,7 @@ $('#sCloak').onchange = e => { update('cloak', e.target.value); syncForm(); };
 $('#sCT').oninput = e => update('cTitle', e.target.value);
 $('#sCI').onchange = e => update('cIcon', e.target.value);
 $('#sCode').oninput = e => { const v = e.target.value.replace(/\D/g, ''); e.target.value = v; if (v) update('code', v); };
+$('#sCode').onchange = e => { if (!e.target.value.trim()) { cfg.code = '1234'; save('cfg', cfg); e.target.value = cfg.code; } };
 $('#sH24').onchange = e => { update('h24', e.target.checked); tick(); };
 $('#sKey').oninput = e => update('key', e.target.value);
 $('#sUrl').onchange = e => update('url', e.target.value);
@@ -617,13 +620,24 @@ function calc(){
   if (expr === 'Error'){ show(); expr = ''; return; }
   show();
 }
-function unlock(){ document.body.classList.remove('locked'); showPage('home'); expr = ''; show(); applyCfg(); if (!load('nilla-layout', null)) openLayoutPicker(); }
+function unlock(){
+  document.body.classList.remove('locked');
+  showPage('home');
+  expr = ''; show(); applyCfg();
+  // Show the layout chooser after a successful unlock only when no layout has been chosen yet.
+  if (!load('nilla-layout', null)) openLayoutPicker();
+}
 function lock(){ BR.reset(); document.body.classList.add('locked'); $('#player').classList.remove('open'); $('#frameBox').innerHTML = ''; $('#settings').classList.remove('open'); expr = ''; show(); applyCfg(); }
 function press(k){
   if (disp.textContent === 'Error') expr = '';
   if (k === 'C') expr = '';
   else if (k === '⌫') expr = expr.slice(0, -1);
-  else if (k === '='){ if (expr && expr === cfg.code){ unlock(); return; } calc(); return; }
+  else if (k === '='){
+    const enteredCode = String(expr).replace(/\D/g, '');
+    const savedCode = String(cfg.code ?? '1234').replace(/\D/g, '');
+    if (enteredCode && enteredCode === savedCode){ unlock(); return; }
+    calc(); return;
+  }
   else if (/[+−×÷]/.test(k)){ if (!expr) return; expr = /[+−×÷]$/.test(expr) ? expr.slice(0, -1) + k : expr + k; }
   else if (k === '%'){ if (/\d$/.test(expr)) expr += k; }
   else expr += k;
