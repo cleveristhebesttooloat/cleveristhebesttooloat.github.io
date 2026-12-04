@@ -163,6 +163,29 @@ body[data-layout="home"] .home-brand{margin-top:0}
 .layout-footer button:hover{color:#fff}
 @media(max-width:760px){.layout-footer{right:12px;bottom:10px}}
 
+/* Game cards: just the image, name appears on hover */
+.tile{aspect-ratio:4/3}
+.tile .thumb{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;overflow:hidden}
+.tile .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.tile:hover .thumb img,.tile:focus-visible .thumb img{transform:scale(1.06)}
+.tile .meta{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 11px;background:linear-gradient(transparent,rgba(0,0,0,.85));opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
+.tile .meta b{color:#fff;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tile .meta span{display:none}
+.tile:hover .meta,.tile:focus-visible .meta,.tile:focus-within .meta{opacity:1;transform:none}
+@media (hover:none){.tile .meta{opacity:1;transform:none}}
+
+/* Recommended games: same image-only cards */
+.recommended-game{position:relative;aspect-ratio:4/3;display:block}
+.recommended-thumb,.recommended-thumb img{position:absolute;inset:0;width:100%;height:100%}
+.recommended-thumb{height:100%!important}
+.recommended-game:hover .recommended-thumb img,.recommended-game:focus-visible .recommended-thumb img{transform:scale(1.06)}
+.recommended-thumb img{transition:transform .3s}
+.recommended-meta{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 9px;background:linear-gradient(transparent,rgba(0,0,0,.85));opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
+.recommended-meta strong{color:#fff}
+.recommended-meta span{display:none}
+.recommended-game:hover .recommended-meta,.recommended-game:focus-visible .recommended-meta{opacity:1;transform:none}
+@media (hover:none){.recommended-meta{opacity:1;transform:none}}
+
 </style>
 </head>
 <body class="locked">
@@ -190,12 +213,6 @@ body[data-layout="home"] .home-brand{margin-top:0}
       <input id="hq" type="text" placeholder="Find a lesson or search the web..." aria-label="Search or enter a URL" autocomplete="off">
       <button class="search-go" type="submit" aria-label="Search"><i data-lucide="arrow-right"></i></button>
     </form>
-    <div class="home-shortcuts" aria-label="Suggested sites">
-      <button class="shortcut" data-go="https://duckduckgo.com/"><span class="shortcut-icon brand-ddg">D</span><b>DuckDuckGo</b></button>
-      <button class="shortcut" data-go="https://www.wikipedia.org/"><span class="shortcut-icon brand-wiki">W</span><b>Wikipedia</b></button>
-      <button class="shortcut" data-go="https://www.bing.com/"><span class="shortcut-icon brand-bing">B</span><b>Bing</b></button>
-      <button class="shortcut" data-go="https://duck.ai/"><span class="shortcut-icon brand-duckai">D</span><b>Duck AI</b></button>
-    </div>
     <section class="home-recommendations" aria-labelledby="homeGamesTitle">
       <div class="home-section-head">
         <div><span class="home-eyebrow">PICKED FOR YOU</span><h2 id="homeGamesTitle">Recommended games</h2></div>
@@ -225,7 +242,6 @@ body[data-layout="home"] .home-brand{margin-top:0}
       <div class="bstart" id="bstart">
         <p class="bmsg" id="bmsg">Search the web or jump to a site.</p>
         <button class="btn" id="bretry" hidden>Try again</button>
-        <div class="tiles" id="tiles"></div>
       </div>
     </div>
   </main>
@@ -326,7 +342,7 @@ function renderHomeRecommendations(){
   }
   picks.forEach(g => {
     const card = document.createElement('button');
-    card.type = 'button'; card.className = 'recommended-game';
+    card.type = 'button'; card.className = 'recommended-game'; card.title = g.name || 'Game';
     const thumb = document.createElement('div'); thumb.className = 'recommended-thumb';
     if (g.img){
       const image = document.createElement('img');
@@ -417,9 +433,14 @@ function render(){
   list.forEach(g => {
     const t = document.createElement('div');
     t.className = 'tile'; t.tabIndex = 0;
+    t.title = g.name;
     const th = document.createElement('div'); th.className = 'thumb';
-    if (g.img) th.style.backgroundImage = `url("${gameAssetUrl(g.img)}")`;
-    else { th.style.background = `hsl(${hue(g.name)} 45% 52%)`; th.textContent = g.name[0].toUpperCase(); }
+    const fallback = () => { th.innerHTML = ''; th.style.background = `hsl(${hue(g.name)} 45% 52%)`; th.textContent = g.name[0].toUpperCase(); };
+    if (g.img){
+      const im = document.createElement('img');
+      im.src = gameAssetUrl(g.img); im.alt = g.name; im.loading = 'lazy'; im.draggable = false; im.onerror = fallback;
+      th.append(im);
+    } else fallback();
     const m = document.createElement('div'); m.className = 'meta';
     const b = document.createElement('b'); b.textContent = g.name;
     const s = document.createElement('span'); s.textContent = g.cat || 'Game';
@@ -618,7 +639,6 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
 /* ---- browser (Ultraviolet + Wisp) ---- */
 const BR = (() => {
   const SEARCH = 'https://duckduckgo.com/?q=';
-  const SHORTCUTS = [['DuckDuckGo','https://duckduckgo.com/','search'],['Wikipedia','https://www.wikipedia.org/','book-open'],['Bing','https://www.bing.com/','search'],['Duck AI','https://duck.ai/','sparkles']];
   const DEFAULT_MSG = 'Search the web or jump to a site.';
   const base = PROXY.base;
   const frame = $('#bframe'), input = $('#bin'), start = $('#bstart'), msg = $('#bmsg'), retry = $('#bretry');
@@ -732,7 +752,6 @@ const BR = (() => {
     else if (a === 'reload'){ if (frame.hidden){ if (last) go(last); } else { try { frame.contentWindow.location.reload(); } catch { go(last); } } }
     else reset();
   });
-  SHORTCUTS.forEach(([n, u, ico]) => { const b = document.createElement('button'); b.className = 'btn'; b.innerHTML = `<i data-lucide="${ico}"></i> ${n}`; b.onclick = () => go(u); $('#tiles').append(b); }); if (window.lucide) window.lucide.createIcons();
   input.onfocus = () => input.select();
   setInterval(sync, 1000);
   return { go, reset, proxyUrl };
