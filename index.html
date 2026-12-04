@@ -28,7 +28,7 @@ button,input,select{font:inherit;color:inherit}
 .btn:focus-visible,input:focus-visible,select:focus-visible,.tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 #q{width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
-.cats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 24px}
+.cats{display:none}
 .chip{padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;cursor:pointer;color:var(--muted)}
 .chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
@@ -102,7 +102,7 @@ body{background:radial-gradient(ellipse at 52% 42%,rgba(255,255,255,.035),transp
 .side-mark{width:36px;height:36px;margin-bottom:18px;font-size:17px}.side-link{width:42px;height:42px;display:grid;place-items:center;border:1px solid transparent;border-radius:14px;background:transparent;color:#9999a2;cursor:pointer;transition:background .18s,border-color .18s,color .18s,transform .18s}.side-link span{font-size:21px;line-height:1}.side-link:hover{background:#171719;color:#fff;border-color:var(--line);transform:translateY(-1px)}.side-link.on{background:#1b1b1e;color:#fff;border-color:#34343a;box-shadow:inset 0 0 0 1px #ffffff08}.side-spacer{flex:1}
 header.topbar{margin:0;flex-wrap:nowrap}.page{max-width:1180px;margin:0 auto}.home{min-height:calc(100vh - 130px);gap:20px;align-content:center;padding:18px 0 54px}.home-brand{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:clamp(48px,6vw,72px);font-weight:400;letter-spacing:-.075em;color:#f7f5f7;text-shadow:0 8px 36px #ffffff20;margin-bottom:4px}
 .hsearch{position:relative;max-width:540px;height:54px;align-items:center;gap:0;border:1px solid rgba(255,255,255,.11);border-radius:17px;background:rgba(20,20,22,.88);box-shadow:0 12px 40px #0008;transition:border-color .2s,box-shadow .2s}.hsearch:focus-within{border-color:#777781;box-shadow:0 0 0 4px #ffffff0a,0 12px 40px #0008}.hsearch input{height:100%;min-width:0;padding:0 48px 0 48px;border:0;outline:0;background:transparent;font-size:15px}.search-symbol{position:absolute;left:18px;color:#8e8e97;font-size:25px;top:8px}.search-go{position:absolute;right:8px;width:36px;height:36px;border:1px solid var(--line);border-radius:11px;background:#242428;color:#eee;font-size:19px;cursor:pointer}.home-shortcuts{display:grid;grid-template-columns:repeat(6,minmax(78px,88px));gap:12px;margin-top:1px}.shortcut{height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(255,255,255,.12);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));color:#d7d7dc;cursor:pointer;transition:transform .18s,border-color .18s,background .18s}.shortcut:hover{transform:translateY(-3px);border-color:#777780;background:#1a1a1d}.shortcut-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#242428;color:#f4f4f6;font-size:21px}.shortcut b{font-size:11px;font-weight:500}.trending-pill{padding:8px 15px;border:1px solid var(--line);border-radius:99px;background:#111113;color:#bdbdc4;font-size:11px;cursor:pointer;margin-top:0}.trending-pill:hover{border-color:#666670;color:#fff}
-#games.page,#browser.page{padding-top:18px}.toolbar{margin-bottom:16px}.toolbar #q,.bbar input{background:#111113;border-color:var(--line);border-radius:14px}.cats{margin:14px 0 22px}.chip{background:#111113;border-color:var(--line)}.chip.on{background:#ededf0;color:#111;border-color:#ededf0}.grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.tile{border-radius:16px;background:#111113;border-color:var(--line)}.tile:hover{border-color:#777}.bbar{padding:8px;border:1px solid var(--line);border-radius:17px;background:#0e0e10}.bbar .btn{border-radius:11px;background:#19191c;border-color:transparent}.bbar input{border-radius:99px}.bview{height:calc(100vh - 190px);border-radius:16px;border-color:var(--line);background:#0d0d0f}.panel{border-radius:22px;background:rgba(20,20,22,.97);border-color:#35353b;box-shadow:0 24px 80px #000b}.panel h2{font-size:22px;letter-spacing:-.03em}.row input,.row select{border-radius:12px;background:#101012;border-color:#38383f}.btn{border-radius:11px;background:#171719;border-color:var(--line)}.btn.on{background:#ececf0;color:#111;border-color:#ececf0}
+#games.page,#browser.page{padding-top:18px}.toolbar{margin-bottom:16px}.toolbar #q,.bbar input{background:#111113;border-color:var(--line);border-radius:14px}.cats{display:none}.grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.tile{border-radius:16px;background:#111113;border-color:var(--line)}.tile:hover{border-color:#777}.bbar{padding:8px;border:1px solid var(--line);border-radius:17px;background:#0e0e10}.bbar .btn{border-radius:11px;background:#19191c;border-color:transparent}.bbar input{border-radius:99px}.bview{height:calc(100vh - 190px);border-radius:16px;border-color:var(--line);background:#0d0d0f}.panel{border-radius:22px;background:rgba(20,20,22,.97);border-color:#35353b;box-shadow:0 24px 80px #000b}.panel h2{font-size:22px;letter-spacing:-.03em}.row input,.row select{border-radius:12px;background:#101012;border-color:#38383f}.btn{border-radius:11px;background:#171719;border-color:var(--line)}.btn.on{background:#ececf0;color:#111;border-color:#ececf0}
 @media(max-width:760px){.wrap{padding:72px 14px 36px 76px}.topbar{left:56px;padding:0 14px}.side-nav{width:56px}.topbar-note{display:none}.home-shortcuts{grid-template-columns:repeat(3,minmax(78px,88px));gap:9px}.shortcut{height:80px}.home{min-height:calc(100vh - 115px)}.bview{height:calc(100vh - 180px)}.home-brand{font-size:54px}}
 @media(max-width:420px){.wrap{padding-left:68px;padding-right:10px}.home-shortcuts{grid-template-columns:repeat(3,minmax(65px,1fr));width:100%}.shortcut{height:74px}.brand{font-size:14px}}
 
@@ -210,7 +210,6 @@ body[data-layout="home"] .home-brand{margin-top:0}
       <input id="q" type="search" placeholder="Search games" aria-label="Search games">
       <button class="btn" id="favOnly">Favorites</button>
     </div>
-    <div class="cats" id="cats"></div>
     <div class="grid" id="grid"></div>
   </main>
   <main id="browser" class="page" hidden>
@@ -379,7 +378,18 @@ const PROXY = { wisp:'wss://wisp.freewisp.org/', base:'/', transport:'libcurl' }
 const THEMES = { dark:'Dark', midnight:'Midnight', ocean:'Ocean', forest:'Forest', rose:'Rose', purple:'Purple', ember:'Ember' };
 const FXN = { constellations:'Constellations', stars:'Stars', rain:'Rain', snow:'Snow', matrix:'Matrix', fireflies:'Fireflies', bubbles:'Bubbles', embers:'Embers', none:'Off' };
 const CLOAKS = [['Google Classroom','classroom.google.com'],['Google Docs','docs.google.com'],['Google Slides','slides.google.com'],['Google Sheets','sheets.google.com'],['Google Drive','drive.google.com'],['Gmail','mail.google.com'],['Schoology','schoology.com'],['Canvas','instructure.com'],['Clever','clever.com'],['Khan Academy','khanacademy.org'],['Desmos','desmos.com'],['IXL','ixl.com'],['Quizlet','quizlet.com'],['Wikipedia','wikipedia.org']];
+// Prefer each Google product's own favicon endpoint so Classroom, Docs, Drive, etc.
+// show their distinct product icons instead of Google's generic G logo.
+const GOOGLE_PRODUCT_FAVICONS = {
+  'Google Classroom':'https://classroom.google.com/favicon.ico',
+  'Google Docs':'https://docs.google.com/favicon.ico',
+  'Google Slides':'https://slides.google.com/favicon.ico',
+  'Google Sheets':'https://sheets.google.com/favicon.ico',
+  'Google Drive':'https://drive.google.com/favicon.ico',
+  'Gmail':'https://mail.google.com/favicon.ico'
+};
 const icon = d => `https://icons.duckduckgo.com/ip3/${d}.ico`;
+const cloakIcon = ([name, domain]) => GOOGLE_PRODUCT_FAVICONS[name] || icon(domain);
 const opts = (id, html) => { $(id).innerHTML = html; };
 opts('#sTheme', Object.entries(THEMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''));
 opts('#sFx', Object.entries(FXN).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''));
@@ -393,14 +403,8 @@ if (!FXN[cfg.fx]) cfg.fx = 'constellations';
 /* ---- games grid ---- */
 function hue(s){ let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
 function render(){
-  const cats = ['All', ...new Set(GAMES.map(g => g.cat).filter(Boolean))];
-  $('#cats').innerHTML = '';
-  cats.forEach(c => {
-    const b = document.createElement('button');
-    b.className = 'chip' + (c === cat ? ' on' : ''); b.textContent = c;
-    b.onclick = () => { cat = c; render(); };
-    $('#cats').append(b);
-  });
+  // Category/tag chips intentionally removed from the games page.
+  cat = 'All';
   const q = $('#q').value.trim().toLowerCase();
   const list = GAMES.filter(g => (cat === 'All' || g.cat === cat) && (!favOnly || favs.includes(g.name)) && g.name.toLowerCase().includes(q));
   const grid = $('#grid'); grid.innerHTML = '';
@@ -462,7 +466,10 @@ async function play(g){
       f.src = parsed.href;
     } else {
       if (!/^https?:$/.test(parsed.protocol)) throw new Error('Only web game URLs are supported.');
-      f.src = parsed.href;
+      // Local filenames from games.json are hosted in the GitHub game library.
+      // Example: attackhole.html -> /g/games/html/attackhole.html
+      const filename = raw.replace(/^\/+/, '');
+      f.src = isExternal ? parsed.href : new URL('g/games/html/' + filename, GAME_LIBRARY_BASE).href;
     }
   } catch (error) {
     $('#frameBox').innerHTML = `<div class="empty" style="padding:24px">Could not open ${title}: ${String(error.message || error)}</div>`;
@@ -475,7 +482,7 @@ $('#pFull').onclick = () => { const el = $('#frameBox'); (el.requestFullscreen |
 function applyCfg(){
   document.documentElement.dataset.theme = cfg.theme;
   const pre = CLOAKS.find(c => c[0] === cfg.cloak);
-  if (pre){ document.title = pre[0]; setIcon(icon(pre[1])); }
+  if (pre){ document.title = pre[0]; setIcon(cloakIcon(pre)); }
   else if (cfg.cloak === 'Custom'){ document.title = cfg.cTitle || 'Untitled'; setIcon(cfg.cIcon); }
   else { document.title = 'Nilla Wafer'; setIcon(''); }
   if (document.body.classList.contains('locked')){ document.title = 'Calculator'; setIcon(''); }
