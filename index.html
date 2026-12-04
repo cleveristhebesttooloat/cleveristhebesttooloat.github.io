@@ -106,6 +106,38 @@ header.topbar{margin:0;flex-wrap:nowrap}.page{max-width:1180px;margin:0 auto}.ho
 @media(max-width:760px){.wrap{padding:72px 14px 36px 76px}.topbar{left:56px;padding:0 14px}.side-nav{width:56px}.topbar-note{display:none}.home-shortcuts{grid-template-columns:repeat(3,minmax(78px,88px));gap:9px}.shortcut{height:80px}.home{min-height:calc(100vh - 115px)}.bview{height:calc(100vh - 180px)}.home-brand{font-size:54px}}
 @media(max-width:420px){.wrap{padding-left:68px;padding-right:10px}.home-shortcuts{grid-template-columns:repeat(3,minmax(65px,1fr));width:100%}.shortcut{height:74px}.brand{font-size:14px}}
 
+
+/* Lucide icon consistency + layout chooser */
+[data-lucide]{width:19px;height:19px;stroke-width:1.8;vertical-align:middle}
+.side-link [data-lucide]{width:20px;height:20px}
+.shortcut-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#242428;color:#f4f4f6}
+.shortcut-icon [data-lucide]{width:23px;height:23px}
+.search-symbol{display:grid;place-items:center;width:22px;height:22px}
+.search-symbol [data-lucide]{width:19px;height:19px}
+.search-go{display:grid;place-items:center}
+.search-go [data-lucide]{width:18px;height:18px}
+#layoutPicker{position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:18px;background:rgba(0,0,0,.78);backdrop-filter:blur(18px)}
+#layoutPicker.open{display:grid}
+.layout-panel{width:min(100%,390px);padding:20px;border:1px solid #34343a;border-radius:22px;background:linear-gradient(145deg,#19191b,#101012);box-shadow:0 28px 100px #000b}
+.layout-kicker{font-size:11px;letter-spacing:.16em;color:#85858e;font-weight:600;margin-bottom:18px}
+.layout-logo{font-family:Georgia,serif;font-style:italic;font-size:22px;margin-bottom:14px}
+.layout-intro{font-size:14px;color:#9999a2;line-height:1.55;margin-bottom:20px}
+.layout-options{display:grid;gap:10px}
+.layout-choice{display:flex;align-items:center;gap:13px;width:100%;padding:13px;border:1px solid #303035;border-radius:15px;background:#171719;text-align:left;cursor:pointer;transition:.18s}
+.layout-choice:hover,.layout-choice.selected{border-color:#777780;background:#222225}
+.layout-choice .choice-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:#29292d;color:#eee}
+.layout-choice strong{display:block;font-size:14px}.layout-choice small{display:block;color:#92929b;font-size:11px;margin-top:3px}
+.layout-choice [data-lucide]{width:20px;height:20px}
+body[data-layout="home"] .side-nav,body[data-layout="home"] .topbar{display:none}
+body[data-layout="home"] .wrap{padding:28px 20px 54px;max-width:1180px}
+body[data-layout="home"] .home{min-height:calc(100vh - 80px)}
+body[data-layout="home"] #games,body[data-layout="home"] #browser{padding-top:24px}
+body[data-layout="home"] .home-brand{margin-top:0}
+.layout-footer{position:fixed;right:20px;bottom:14px;z-index:4;display:flex;gap:15px;color:#92929b;font-size:12px}
+.layout-footer button{border:0;background:none;color:inherit;cursor:pointer;display:flex;align-items:center;gap:6px}
+.layout-footer button:hover{color:#fff}
+@media(max-width:760px){.layout-footer{right:12px;bottom:10px}}
+
 </style>
 </head>
 <body class="locked">
@@ -113,12 +145,12 @@ header.topbar{margin:0;flex-wrap:nowrap}.page{max-width:1180px;margin:0 auto}.ho
 <div class="wrap">
   <aside class="side-nav" aria-label="Main navigation">
     <div class="side-mark" aria-label="Nilla Wafer">N</div>
-    <button class="side-link on" data-page="home" title="Home" aria-label="Home"><span>⌂</span></button>
-    <button class="side-link" data-page="games" title="Games" aria-label="Games"><span>▦</span></button>
-    <button class="side-link" data-page="browser" title="Browser" aria-label="Browser"><span>◎</span></button>
+    <button class="side-link on" data-page="home" title="Home" aria-label="Home"><i data-lucide="house"></i></button>
+    <button class="side-link" data-page="games" title="Games" aria-label="Games"><i data-lucide="gamepad-2"></i></button>
+    <button class="side-link" data-page="browser" title="Browser" aria-label="Browser"><i data-lucide="globe"></i></button>
     <div class="side-spacer"></div>
-    <button class="side-link" id="openSettings" title="Settings" aria-label="Settings"><span>⚙</span></button>
-    <button class="side-link" id="lockBtn" title="Lock" aria-label="Lock"><span>↗</span></button>
+    <button class="side-link" id="openSettings" title="Settings" aria-label="Settings"><i data-lucide="settings"></i></button>
+    <button class="side-link" id="lockBtn" title="Lock" aria-label="Lock"><i data-lucide="lock"></i></button>
   </aside>
   <header class="topbar">
     <div class="brand"><span class="brand-mark">N</span><span>Nilla</span></div>
@@ -127,25 +159,21 @@ header.topbar{margin:0;flex-wrap:nowrap}.page{max-width:1180px;margin:0 auto}.ho
   </header>
 
   <main id="home" class="page home">
-    <div class="clock">
-      <div id="time"></div>
-      <div id="date"></div>
-    </div>
     <div class="home-brand">nilla</div>
     <form class="hsearch" id="hform">
-      <span class="search-symbol" aria-hidden="true">⌕</span>
+      <span class="search-symbol" aria-hidden="true"><i data-lucide="search"></i></span>
       <input id="hq" type="text" placeholder="Find a lesson or search the web..." aria-label="Search or enter a URL" autocomplete="off">
-      <button class="search-go" type="submit" aria-label="Search">↵</button>
+      <button class="search-go" type="submit" aria-label="Search"><i data-lucide="arrow-right"></i></button>
     </form>
     <div class="home-shortcuts" aria-label="Quick links">
-      <button class="shortcut" data-go="https://classroom.google.com/"><span class="shortcut-icon">▣</span><b>Classroom</b></button>
-      <button class="shortcut" data-go="https://docs.google.com/"><span class="shortcut-icon">▤</span><b>Docs</b></button>
-      <button class="shortcut" data-go="https://drive.google.com/"><span class="shortcut-icon">◇</span><b>Drive</b></button>
-      <button class="shortcut" data-go="https://www.youtube.com/"><span class="shortcut-icon">▷</span><b>YouTube</b></button>
-      <button class="shortcut" data-go="https://www.wikipedia.org/"><span class="shortcut-icon">W</span><b>Wikipedia</b></button>
-      <button class="shortcut" data-go="https://www.desmos.com/"><span class="shortcut-icon">⌁</span><b>Desmos</b></button>
+      <button class="shortcut" data-go="https://www.wikipedia.org/"><span class="shortcut-icon"><i data-lucide="book-open"></i></span><b>Wikipedia</b></button>
+      <button class="shortcut" data-go="https://www.desmos.com/"><span class="shortcut-icon"><i data-lucide="activity"></i></span><b>Desmos</b></button>
+      <button class="shortcut" data-go="https://www.khanacademy.org/"><span class="shortcut-icon"><i data-lucide="graduation-cap"></i></span><b>Khan Academy</b></button>
+      <button class="shortcut" data-go="https://www.ixl.com/"><span class="shortcut-icon"><i data-lucide="brain"></i></span><b>IXL</b></button>
+      <button class="shortcut" data-go="https://www.quizlet.com/"><span class="shortcut-icon"><i data-lucide="layers"></i></span><b>Quizlet</b></button>
+      <button class="shortcut" data-go="https://www.schoology.com/"><span class="shortcut-icon"><i data-lucide="school"></i></span><b>Schoology</b></button>
     </div>
-    <button class="trending-pill" data-go="https://www.wikipedia.org/">✧ &nbsp; Explore</button>
+    <button class="trending-pill" data-go="https://duckduckgo.com/"><i data-lucide="flame"></i> &nbsp; Explore</button>
   </main>
 
   <main id="games" class="page" hidden>
@@ -158,10 +186,10 @@ header.topbar{margin:0;flex-wrap:nowrap}.page{max-width:1180px;margin:0 auto}.ho
   </main>
   <main id="browser" class="page" hidden>
     <form class="bbar" id="bform">
-      <button type="button" class="btn" data-br="back" aria-label="Back">&lsaquo;</button>
-      <button type="button" class="btn" data-br="forward" aria-label="Forward">&rsaquo;</button>
-      <button type="button" class="btn" data-br="reload" aria-label="Reload">&#8635;</button>
-      <button type="button" class="btn" data-br="home" aria-label="Start page">&#8962;</button>
+      <button type="button" class="btn" data-br="back" aria-label="Back"><i data-lucide="arrow-left"></i></button>
+      <button type="button" class="btn" data-br="forward" aria-label="Forward"><i data-lucide="arrow-right"></i></button>
+      <button type="button" class="btn" data-br="reload" aria-label="Reload"><i data-lucide="refresh-cw"></i></button>
+      <button type="button" class="btn" data-br="home" aria-label="Start page"><i data-lucide="house"></i></button>
       <input id="bin" type="text" placeholder="Search or enter a URL" aria-label="Search or enter a URL" autocomplete="off">
     </form>
     <div class="bview">
@@ -175,6 +203,18 @@ header.topbar{margin:0;flex-wrap:nowrap}.page{max-width:1180px;margin:0 auto}.ho
   </main>
 </div>
 
+<div id="layoutPicker" role="dialog" aria-modal="true" aria-labelledby="layoutTitle">
+  <div class="layout-panel">
+    <div class="layout-kicker">LAYOUT</div>
+    <div class="layout-logo">nilla.</div>
+    <p class="layout-intro" id="layoutTitle">Pick how you want the site to open. You can change this anytime in Settings → Layout.</p>
+    <div class="layout-options">
+      <button class="layout-choice" data-layout-choice="home"><span class="choice-icon"><i data-lucide="house"></i></span><span><strong>Home</strong><small>Classic layout</small></span></button>
+      <button class="layout-choice" data-layout-choice="workspace"><span class="choice-icon"><i data-lucide="layers"></i></span><span><strong>Workspace</strong><small>Sidebar and top navigation</small></span></button>
+    </div>
+  </div>
+</div>
+<div class="layout-footer"><button id="layoutFooterBtn"><i data-lucide="panels-top-left"></i> Layout</button><button id="settingsFooterBtn"><i data-lucide="settings"></i> Settings</button></div>
 <div id="toast" role="status"></div>
 
 <div id="gate" role="application" aria-label="Calculator">
@@ -210,6 +250,7 @@ header.topbar{margin:0;flex-wrap:nowrap}.page{max-width:1180px;margin:0 auto}.ho
       <label class="row">Custom tab title<input id="sCT" placeholder="My Classes"></label>
       <label class="row">Custom icon link<input id="sCI" type="url" placeholder="https://example.com/favicon.ico"></label>
     </div>
+    <button class="btn" id="layoutSettings" style="margin-bottom:10px"><i data-lucide="panels-top-left"></i> Change layout</button>
     <button class="btn" id="blankBtn" style="margin-bottom:16px">Open in about:blank</button>
     <label class="row check"><input type="checkbox" id="sH24"> 24-hour clock</label>
     <label class="row">Calculator code
@@ -221,12 +262,13 @@ header.topbar{margin:0;flex-wrap:nowrap}.page{max-width:1180px;margin:0 auto}.ho
       <small>Press this key anywhere to leave the site right away.</small>
     </label>
     <label class="row">Panic page
-      <input id="sUrl" type="url" placeholder="https://classroom.google.com">
+      <input id="sUrl" type="url" placeholder="https://duckduckgo.com">
     </label>
     <button class="btn on" id="sClose">Done</button>
   </div>
 </div>
 
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script>
 /* ============ ADD YOUR GAMES HERE ============
    One line per game:
@@ -253,12 +295,12 @@ const PROXY = { wisp:'wss://wisp.freewisp.org/', base:'/', transport:'libcurl' }
 const THEMES = { dark:'Dark', midnight:'Midnight', ocean:'Ocean', forest:'Forest', rose:'Rose', purple:'Purple', ember:'Ember' };
 const FXN = { constellations:'Constellations', stars:'Stars', rain:'Rain', snow:'Snow', matrix:'Matrix', fireflies:'Fireflies', bubbles:'Bubbles', embers:'Embers', none:'Off' };
 const CLOAKS = [['Google Classroom','classroom.google.com'],['Google Docs','docs.google.com'],['Google Slides','slides.google.com'],['Google Sheets','sheets.google.com'],['Google Drive','drive.google.com'],['Gmail','mail.google.com'],['Schoology','schoology.com'],['Canvas','instructure.com'],['Clever','clever.com'],['Khan Academy','khanacademy.org'],['Desmos','desmos.com'],['IXL','ixl.com'],['Quizlet','quizlet.com'],['Wikipedia','wikipedia.org']];
-const icon = d => `https://www.google.com/s2/favicons?domain=${d}&sz=64`;
+const icon = d => `https://icons.duckduckgo.com/ip3/${d}.ico`;
 const opts = (id, html) => { $(id).innerHTML = html; };
 opts('#sTheme', Object.entries(THEMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''));
 opts('#sFx', Object.entries(FXN).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''));
 opts('#sCloak', '<option value="">Off</option>' + CLOAKS.map(c => `<option>${c[0]}</option>`).join('') + '<option value="Custom">Custom</option>');
-let cfg = Object.assign({ theme:'dark', fx:'constellations', cloak:'', cTitle:'', cIcon:'', h24:false, code:'1234', key:'`', url:'https://classroom.google.com' }, load('cfg', {}));
+let cfg = Object.assign({ theme:'dark', fx:'constellations', cloak:'', cTitle:'', cIcon:'', h24:false, code:'1234', key:'`', url:'https://duckduckgo.com' }, load('cfg', {}));
 if (!THEMES[cfg.theme]) cfg.theme = 'dark';
 if (!FXN[cfg.fx]) cfg.fx = 'constellations';
 
@@ -301,6 +343,7 @@ function render(){
     t.onkeydown = e => { if (e.key === 'Enter') play(g); };
     grid.append(t);
   });
+  if (window.lucide) window.lucide.createIcons();
 }
 $('#q').oninput = render;
 $('#favOnly').onclick = e => { favOnly = !favOnly; e.target.classList.toggle('on', favOnly); render(); };
@@ -451,7 +494,7 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
 /* ---- browser (Ultraviolet + Wisp) ---- */
 const BR = (() => {
   const SEARCH = 'https://duckduckgo.com/?q=';
-  const SHORTCUTS = [['DuckDuckGo','https://duckduckgo.com/'],['Wikipedia','https://www.wikipedia.org/'],['Bing','https://www.bing.com/'],['Duck AI','https://www.duck.ai/']];
+  const SHORTCUTS = [['DuckDuckGo','https://duckduckgo.com/','search'],['Wikipedia','https://www.wikipedia.org/','book-open'],['Brave Search','https://search.brave.com/','shield'],['Startpage','https://www.startpage.com/','globe']];
   const DEFAULT_MSG = 'Search the web or jump to a site.';
   const base = PROXY.base;
   const frame = $('#bframe'), input = $('#bin'), start = $('#bstart'), msg = $('#bmsg'), retry = $('#bretry');
@@ -557,7 +600,7 @@ const BR = (() => {
     else if (a === 'reload'){ if (frame.hidden){ if (last) go(last); } else { try { frame.contentWindow.location.reload(); } catch { go(last); } } }
     else reset();
   });
-  SHORTCUTS.forEach(([n, u]) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = n; b.onclick = () => go(u); $('#tiles').append(b); });
+  SHORTCUTS.forEach(([n, u, ico]) => { const b = document.createElement('button'); b.className = 'btn'; b.innerHTML = `<i data-lucide="${ico}"></i> ${n}`; b.onclick = () => go(u); $('#tiles').append(b); }); if (window.lucide) window.lucide.createIcons();
   input.onfocus = () => input.select();
   setInterval(sync, 1000);
   return { go, reset };
@@ -574,7 +617,7 @@ function calc(){
   if (expr === 'Error'){ show(); expr = ''; return; }
   show();
 }
-function unlock(){ document.body.classList.remove('locked'); showPage('home'); expr = ''; show(); applyCfg(); }
+function unlock(){ document.body.classList.remove('locked'); showPage('home'); expr = ''; show(); applyCfg(); if (!load('nilla-layout', null)) openLayoutPicker(); }
 function lock(){ BR.reset(); document.body.classList.add('locked'); $('#player').classList.remove('open'); $('#frameBox').innerHTML = ''; $('#settings').classList.remove('open'); expr = ''; show(); applyCfg(); }
 function press(k){
   if (disp.textContent === 'Error') expr = '';
@@ -601,7 +644,24 @@ addEventListener('keydown', e => {
 });
 $('#lockBtn').onclick = lock;
 
+/* ---- Rosin-style layout selection ---- */
+function setLayout(mode, remember=true){
+  const chosen = mode === 'workspace' ? 'workspace' : 'home';
+  document.body.dataset.layout = chosen;
+  document.querySelectorAll('[data-layout-choice]').forEach(b => b.classList.toggle('selected', b.dataset.layoutChoice === chosen));
+  if (remember) save('nilla-layout', chosen);
+  $('#layoutPicker').classList.remove('open');
+}
+function openLayoutPicker(){ $('#layoutPicker').classList.add('open'); if(window.lucide) window.lucide.createIcons(); }
+document.querySelectorAll('[data-layout-choice]').forEach(b => b.addEventListener('click', () => setLayout(b.dataset.layoutChoice)));
+$('#layoutSettings').onclick = openLayoutPicker;
+$('#layoutFooterBtn').onclick = openLayoutPicker;
+$('#settingsFooterBtn').onclick = () => { syncForm(); $('#settings').classList.add('open'); };
+const savedLayout = load('nilla-layout', null);
+setLayout(savedLayout || 'home', !!savedLayout);
+
 applyCfg(); render();
+if (window.lucide) window.lucide.createIcons();
 </script>
 </body>
 </html>
