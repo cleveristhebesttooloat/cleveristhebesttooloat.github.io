@@ -112,6 +112,31 @@ header.topbar{margin:0;flex-wrap:nowrap}.page{max-width:1180px;margin:0 auto}.ho
 .side-link [data-lucide]{width:20px;height:20px}
 .shortcut-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#242428;color:#f4f4f6}
 .shortcut-icon [data-lucide]{width:23px;height:23px}
+.home-shortcuts{grid-template-columns:repeat(4,minmax(112px,126px));gap:12px}
+.shortcut{height:100px;min-width:0}
+.shortcut-icon{width:42px;height:42px;font-size:20px;font-weight:700;border-radius:13px;box-shadow:0 5px 18px #0005}
+.shortcut-icon.brand-ddg{background:linear-gradient(135deg,#ff9f16,#ff5a35);color:white}
+.shortcut-icon.brand-wiki{background:linear-gradient(135deg,#6962ef,#9b70ff);color:white}
+.shortcut-icon.brand-bing{background:linear-gradient(135deg,#20cf78,#00a765);color:white}
+.shortcut-icon.brand-duckai{background:linear-gradient(135deg,#159cff,#45c6ff);color:white}
+.home-recommendations{width:min(100%,620px);margin-top:4px}
+.home-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;text-align:left}
+.home-eyebrow{font-size:9px;letter-spacing:.16em;color:var(--muted);font-weight:700}
+.home-section-head h2{font-size:17px;margin:3px 0 0;font-weight:600;letter-spacing:-.03em}
+.recommend-refresh{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:11px;background:#151518;color:#c9c9d0;cursor:pointer;font:inherit;font-size:11px}
+.recommend-refresh:hover{border-color:#777;color:#fff}
+.recommend-refresh svg{width:14px;height:14px}
+.recommended-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.recommended-game{min-width:0;text-align:left;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#151518;color:var(--text);cursor:pointer;transition:transform .18s,border-color .18s}
+.recommended-game:hover{transform:translateY(-3px);border-color:#777}
+.recommended-thumb{height:76px;display:grid;place-items:center;background:linear-gradient(135deg,#34343b,#202027);font-size:27px;font-weight:700;color:#fff;overflow:hidden}
+.recommended-thumb img{width:100%;height:100%;object-fit:cover}
+.recommended-meta{padding:9px 10px 10px;display:grid;gap:3px}
+.recommended-meta strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recommended-meta span{font-size:10px;color:var(--muted)}
+.recommend-empty{grid-column:1/-1;padding:16px;border:1px dashed var(--line);border-radius:13px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:760px){.home-shortcuts{grid-template-columns:repeat(2,minmax(112px,1fr));width:min(100%,280px)}.recommended-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recommended-thumb{height:68px}}
+
 .search-symbol{display:grid;place-items:center;width:22px;height:22px}
 .search-symbol [data-lucide]{width:19px;height:19px}
 .search-go{display:grid;place-items:center}
@@ -165,15 +190,19 @@ body[data-layout="home"] .home-brand{margin-top:0}
       <input id="hq" type="text" placeholder="Find a lesson or search the web..." aria-label="Search or enter a URL" autocomplete="off">
       <button class="search-go" type="submit" aria-label="Search"><i data-lucide="arrow-right"></i></button>
     </form>
-    <div class="home-shortcuts" aria-label="Quick links">
-      <button class="shortcut" data-go="https://www.wikipedia.org/"><span class="shortcut-icon"><i data-lucide="book-open"></i></span><b>Wikipedia</b></button>
-      <button class="shortcut" data-go="https://www.desmos.com/"><span class="shortcut-icon"><i data-lucide="activity"></i></span><b>Desmos</b></button>
-      <button class="shortcut" data-go="https://www.khanacademy.org/"><span class="shortcut-icon"><i data-lucide="graduation-cap"></i></span><b>Khan Academy</b></button>
-      <button class="shortcut" data-go="https://www.ixl.com/"><span class="shortcut-icon"><i data-lucide="brain"></i></span><b>IXL</b></button>
-      <button class="shortcut" data-go="https://www.quizlet.com/"><span class="shortcut-icon"><i data-lucide="layers"></i></span><b>Quizlet</b></button>
-      <button class="shortcut" data-go="https://www.schoology.com/"><span class="shortcut-icon"><i data-lucide="school"></i></span><b>Schoology</b></button>
+    <div class="home-shortcuts" aria-label="Suggested sites">
+      <button class="shortcut" data-go="https://duckduckgo.com/"><span class="shortcut-icon brand-ddg">D</span><b>DuckDuckGo</b></button>
+      <button class="shortcut" data-go="https://www.wikipedia.org/"><span class="shortcut-icon brand-wiki">W</span><b>Wikipedia</b></button>
+      <button class="shortcut" data-go="https://www.bing.com/"><span class="shortcut-icon brand-bing">B</span><b>Bing</b></button>
+      <button class="shortcut" data-go="https://duck.ai/"><span class="shortcut-icon brand-duckai">D</span><b>Duck AI</b></button>
     </div>
-    <button class="trending-pill" data-go="https://duckduckgo.com/"><i data-lucide="flame"></i> &nbsp; Explore</button>
+    <section class="home-recommendations" aria-labelledby="homeGamesTitle">
+      <div class="home-section-head">
+        <div><span class="home-eyebrow">PICKED FOR YOU</span><h2 id="homeGamesTitle">Recommended games</h2></div>
+        <button class="recommend-refresh" id="refreshRecommendations" type="button" aria-label="Show different recommended games"><i data-lucide="shuffle"></i><span>Shuffle</span></button>
+      </div>
+      <div class="recommended-grid" id="homeRecommendations"></div>
+    </section>
   </main>
 
   <main id="games" class="page" hidden>
@@ -270,16 +299,71 @@ body[data-layout="home"] .home-brand{margin-top:0}
 
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script>
-/* ============ ADD YOUR GAMES HERE ============
-   One line per game:
-   { name:"Name", url:"games/name/index.html", cat:"Arcade", img:"games/name/thumb.png" }
-   url = a local folder path or any link that allows embedding.
-   img is optional. Games with no img get a colored letter tile. */
-const GAMES = [
-  // { name:"2048", url:"games/2048/index.html", cat:"Puzzle" },
-  // { name:"Snake", url:"games/snake/index.html", cat:"Arcade", img:"games/snake/thumb.png" },
-];
-/* ============================================= */
+/* ============ GAME LIBRARY ============
+   Loaded from games.json. Local game files and local thumbnails are served
+   from the GitHub Pages game library; external URLs remain external. */
+const GAME_LIBRARY_BASE = 'https://shajhgsjhgajshgkjajasfhlkahlalfd.github.io/';
+let GAMES = [];
+
+function gameAssetUrl(value){
+  if (!value) return '';
+  try { return new URL(String(value), GAME_LIBRARY_BASE).href; }
+  catch { return ''; }
+}
+
+function renderHomeRecommendations(){
+  const host = document.querySelector('#homeRecommendations');
+  if (!host) return;
+  host.innerHTML = '';
+  const pool = [...GAMES];
+  for (let i = pool.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const picks = pool.slice(0, 4);
+  if (!picks.length){
+    host.innerHTML = '<div class="recommend-empty">Could not find any games in games.json.</div>';
+    return;
+  }
+  picks.forEach(g => {
+    const card = document.createElement('button');
+    card.type = 'button'; card.className = 'recommended-game';
+    const thumb = document.createElement('div'); thumb.className = 'recommended-thumb';
+    if (g.img){
+      const image = document.createElement('img');
+      image.src = gameAssetUrl(g.img); image.alt = ''; image.loading = 'lazy';
+      image.onerror = () => { thumb.textContent = (g.name || '?').charAt(0).toUpperCase(); };
+      thumb.append(image);
+    } else {
+      thumb.textContent = (g.name || '?').charAt(0).toUpperCase();
+      thumb.style.background = `linear-gradient(135deg,hsl(${hue(g.name || 'Game')} 45% 42%),#17171b)`;
+    }
+    const meta = document.createElement('span'); meta.className = 'recommended-meta';
+    const title = document.createElement('strong'); title.textContent = g.name || 'Untitled game';
+    const category = document.createElement('span'); category.textContent = g.cat || 'Game';
+    meta.append(title, category); card.append(thumb, meta);
+    card.addEventListener('click', () => play(g));
+    host.append(card);
+  });
+}
+
+async function loadGames(){
+  const host = document.querySelector('#homeRecommendations');
+  try {
+    const response = await fetch('./games.json', { cache:'no-store' });
+    if (!response.ok) throw new Error(`games.json returned ${response.status}`);
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error('games.json must contain a JSON array');
+    GAMES = data.filter(item => item && typeof item.file === 'string' && item.file.trim())
+      .map(item => ({ name:String(item.title || item.name || 'Untitled game'), url:item.file.trim(), cat:String(item.tagline || item.cat || 'Game'), img:item.img || '' }));
+    renderHomeRecommendations();
+    render();
+  } catch (error) {
+    console.error('[Nilla] Could not load games.json:', error);
+    if (host) host.innerHTML = '<div class="recommend-empty">Could not load games.json. Make sure it is uploaded beside this HTML file.</div>';
+    render();
+  }
+}
 
 const $ = s => document.querySelector(s);
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
@@ -330,7 +414,7 @@ function render(){
     const t = document.createElement('div');
     t.className = 'tile'; t.tabIndex = 0;
     const th = document.createElement('div'); th.className = 'thumb';
-    if (g.img) th.style.backgroundImage = `url("${g.img}")`;
+    if (g.img) th.style.backgroundImage = `url("${gameAssetUrl(g.img)}")`;
     else { th.style.background = `hsl(${hue(g.name)} 45% 52%)`; th.textContent = g.name[0].toUpperCase(); }
     const m = document.createElement('div'); m.className = 'meta';
     const b = document.createElement('b'); b.textContent = g.name;
@@ -348,16 +432,41 @@ function render(){
   if (window.lucide) window.lucide.createIcons();
 }
 $('#q').oninput = render;
+$('#refreshRecommendations').onclick = renderHomeRecommendations;
+renderHomeRecommendations();
+loadGames();
 $('#favOnly').onclick = e => { favOnly = !favOnly; e.target.classList.toggle('on', favOnly); render(); };
 
 /* ---- player ---- */
-function play(g){
-  $('#pTitle').textContent = g.name;
+async function play(g){
+  const title = g.name || 'Game';
+  $('#pTitle').textContent = title;
   $('#frameBox').innerHTML = '';
-  const f = document.createElement('iframe');
-  f.src = g.url; f.allow = 'fullscreen; autoplay; gamepad'; f.allowFullscreen = true;
-  $('#frameBox').append(f);
   $('#player').classList.add('open');
+  const f = document.createElement('iframe');
+  f.title = title;
+  f.allow = 'fullscreen; autoplay; gamepad'; f.allowFullscreen = true;
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.style.width = '100%'; f.style.height = '100%'; f.style.border = '0';
+  $('#frameBox').append(f);
+  try {
+    const raw = String(g.url || '').trim();
+    if (!raw) throw new Error('This game does not have a URL.');
+    const parsed = new URL(raw, GAME_LIBRARY_BASE);
+    const isExternal = /^https?:$/.test(parsed.protocol) && parsed.origin !== new URL(GAME_LIBRARY_BASE).origin;
+    const useProxy = isExternal && parsed.hash.toLowerCase() === '#proxy';
+    if (useProxy) {
+      parsed.hash = '';
+      f.src = await BR.proxyUrl(parsed.href);
+    } else if (isExternal) {
+      f.src = parsed.href;
+    } else {
+      if (!/^https?:$/.test(parsed.protocol)) throw new Error('Only web game URLs are supported.');
+      f.src = parsed.href;
+    }
+  } catch (error) {
+    $('#frameBox').innerHTML = `<div class="empty" style="padding:24px">Could not open ${title}: ${String(error.message || error)}</div>`;
+  }
 }
 $('#pClose').onclick = () => { $('#player').classList.remove('open'); $('#frameBox').innerHTML = ''; };
 $('#pFull').onclick = () => { const el = $('#frameBox'); (el.requestFullscreen || el.webkitRequestFullscreen).call(el); };
@@ -502,7 +611,7 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
 /* ---- browser (Ultraviolet + Wisp) ---- */
 const BR = (() => {
   const SEARCH = 'https://duckduckgo.com/?q=';
-  const SHORTCUTS = [['DuckDuckGo','https://duckduckgo.com/','search'],['Wikipedia','https://www.wikipedia.org/','book-open'],['Brave Search','https://search.brave.com/','shield'],['Startpage','https://www.startpage.com/','globe']];
+  const SHORTCUTS = [['DuckDuckGo','https://duckduckgo.com/','search'],['Wikipedia','https://www.wikipedia.org/','book-open'],['Bing','https://www.bing.com/','search'],['Duck AI','https://duck.ai/','sparkles']];
   const DEFAULT_MSG = 'Search the web or jump to a site.';
   const base = PROXY.base;
   const frame = $('#bframe'), input = $('#bin'), start = $('#bstart'), msg = $('#bmsg'), retry = $('#bretry');
@@ -597,6 +706,14 @@ const BR = (() => {
     } catch {}
   }
 
+  function proxyUrl(raw){
+    return init().then(() => {
+      const target = new URL(raw);
+      if (!/^https?:$/.test(target.protocol)) throw new Error('Only HTTP and HTTPS game links can use the proxy.');
+      return window.__uv$config.prefix + window.__uv$config.encodeUrl(target.href);
+    });
+  }
+
   function reset(){ frame.src = 'about:blank'; showFrame(false); setMsg(DEFAULT_MSG); input.value = ''; }
   const hist = d => { try { frame.contentWindow.history[d](); } catch {} };
 
@@ -611,7 +728,7 @@ const BR = (() => {
   SHORTCUTS.forEach(([n, u, ico]) => { const b = document.createElement('button'); b.className = 'btn'; b.innerHTML = `<i data-lucide="${ico}"></i> ${n}`; b.onclick = () => go(u); $('#tiles').append(b); }); if (window.lucide) window.lucide.createIcons();
   input.onfocus = () => input.select();
   setInterval(sync, 1000);
-  return { go, reset };
+  return { go, reset, proxyUrl };
 })();
 
 /* ---- calculator gate ---- */
