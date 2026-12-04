@@ -483,10 +483,15 @@ document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => showPage
 /* ---- home: clock and search ---- */
 function tick(){
   const d = new Date();
-  $('#time').textContent = d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit', hour12:!cfg.h24 });
-  $('#date').textContent = d.toLocaleDateString([], { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+  // The Rosin-style home screen may not include clock/date elements in every layout.
+  // Guard each optional element so the clock updater never throws on null.
+  const timeEl = $('#time');
+  const dateEl = $('#date');
+  if (timeEl) timeEl.textContent = d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit', hour12:!cfg.h24 });
+  if (dateEl) dateEl.textContent = d.toLocaleDateString([], { weekday:'long', month:'long', day:'numeric', year:'numeric' });
 }
-setInterval(tick, 1000); tick();
+tick();
+setInterval(tick, 1000);
 let toastT;
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
 function openBrowser(q){ $('#hq').value = ''; showPage('browser'); BR.go(q); }
