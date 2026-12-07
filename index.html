@@ -397,12 +397,12 @@ const CLOAKS = [['Google Classroom','classroom.google.com'],['Google Docs','docs
 // Prefer each Google product's own favicon endpoint so Classroom, Docs, Drive, etc.
 // show their distinct product icons instead of Google's generic G logo.
 const GOOGLE_PRODUCT_FAVICONS = {
-  'Google Classroom':'https://classroom.google.com/favicon.ico',
-  'Google Docs':'https://docs.google.com/favicon.ico',
-  'Google Slides':'https://slides.google.com/favicon.ico',
-  'Google Sheets':'https://sheets.google.com/favicon.ico',
-  'Google Drive':'https://drive.google.com/favicon.ico',
-  'Gmail':'https://mail.google.com/favicon.ico'
+  'Google Classroom':'https://ssl.gstatic.com/classroom/favicon.png',
+  'Google Docs':'https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico',
+  'Google Slides':'https://ssl.gstatic.com/docs/presentations/images/favicon5.ico',
+  'Google Sheets':'https://ssl.gstatic.com/docs/spreadsheets/favicon3.ico',
+  'Google Drive':'https://ssl.gstatic.com/docs/doclist/images/drive_2022q3_32dp.png',
+  'Gmail':'https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico'
 };
 const icon = d => `https://icons.duckduckgo.com/ip3/${d}.ico`;
 const cloakIcon = ([name, domain]) => GOOGLE_PRODUCT_FAVICONS[name] || icon(domain);
